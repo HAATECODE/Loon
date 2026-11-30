@@ -37,7 +37,7 @@ DOMAIN-SUFFIX,stripchat.com,REJECT
 # 把 script-path 换成你自己托管 rou_video_adblock.js 的地址（见同目录说明）
 # 正则排除 /assets/ 和 /api/，避免对静态大文件做无意义的缓冲
 [Script]
-http-response ^https?:\/\/(www\.)?rou\.video\/(?!(?:assets|api)\/) requires-body=1,timeout=10,tag=rou_video_adblock,script-path=https://example.com/rou_video_adblock.js
+http-response ^https?:\/\/(www\.)?rou\.video\/(?!(?:assets|api)\/) requires-body=1,timeout=10,tag=rou_video_adblock,script-path=https://raw.githubusercontent.com/HAATECODE/Loon/refs/heads/main/Plugin/ROU_VIDEO/rou_video_adblock.js
 
 [MITM]
 hostname = rou.video, www.rou.video
