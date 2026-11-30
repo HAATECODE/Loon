@@ -1,0 +1,43 @@
+#!name = 肉视频网广告过滤
+#!desc = 拦截 rou.video 的广告域名、广告脚本、广告位与播放器贴片广告。由 luestr/userscripts 的同名油猴脚本（WebKit 版）转换为 Loon 插件，需开启 MITM 并信任 Loon 证书
+#!author = 可莉(userscript 原作者)，Loon 版由本地转换
+#!homepage = https://github.com/luestr/userscripts
+#!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Advertising.png
+#!system = iOS,iPadOS
+#!loon_version = 3.1.7
+#!tag = 去广告
+#!date = 2026-11-30
+#!type = normal
+
+# 油猴脚本分三层，这里一一对应：
+#   ① @webRequest 网络拦截  → [Rule] + [URL Rewrite]
+#   ② fetch/XHR/window.open 拦截 + DOM 清理 → [Script] 注入 rou_video_adblock.js
+#   ③ 仅对 WebKit 适配      → iOS Safari 天然满足
+
+# ───────── ① 第三方广告域名：无需解密即可拦截，对应 @webRequest 的第三方部分 ─────────
+[Rule]
+DOMAIN-SUFFIX,magsrv.com,REJECT
+DOMAIN-SUFFIX,tsyndicate.com,REJECT
+DOMAIN-SUFFIX,ptelastaxo.com,REJECT
+DOMAIN-SUFFIX,clammyendearedkeg.com,REJECT
+DOMAIN-SUFFIX,clickadu.com,REJECT
+DOMAIN-SUFFIX,clickadu.net,REJECT
+DOMAIN-SUFFIX,mnaspm.com,REJECT
+# 注意：Loon 规则是全局生效的，不只限于 rou.video 页面。
+# 如果你平时也会直接访问 stripchat，请删掉下面这一行（页面内的 stripchat 广告 iframe 仍会被注入脚本清掉）
+DOMAIN-SUFFIX,stripchat.com,REJECT
+
+# ───────── ① 第一方广告脚本：HTTPS 的路径要经过 MITM 解密后才看得到 ─────────
+# 用 reject-200 返回空内容而非断开连接，页面按"脚本加载成功但什么都不做"处理，避免触发加载失败的兜底逻辑
+[URL Rewrite]
+^https?://(www\.)?rou\.video/js/(clickadu|hilltop|stripchat)\.js reject-200
+^https?://(www\.)?rou\.video/assets/vast-client\.min-[^/]+\.js reject-200
+
+# ───────── ② 页面级清理：隐藏广告位、删 /api/hop/ 跳转、关弹窗、点"跳过广告"、跳过贴片 ─────────
+# 把 script-path 换成你自己托管 rou_video_adblock.js 的地址（见同目录说明）
+# 正则排除 /assets/ 和 /api/，避免对静态大文件做无意义的缓冲
+[Script]
+http-response ^https?:\/\/(www\.)?rou\.video\/(?!(?:assets|api)\/) requires-body=1,timeout=10,tag=rou_video_adblock,script-path=https://example.com/rou_video_adblock.js
+
+[MITM]
+hostname = rou.video, www.rou.video
